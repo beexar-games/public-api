@@ -26,8 +26,8 @@ Also `beexar.launch_demo({...})` and `beexar.list_games()`.
 ## Wallet callbacks
 
 Implement four methods; the SDK does signature, parsing, validation and the
-error envelope. Any object with the right method names works — there is no base
-class to inherit.
+error envelope. Any object with the right method names works — no base class is
+required.
 
 ```python
 from beexar import BetWinResult, BetWinTransactionResult, WalletError, WalletServer
@@ -71,7 +71,8 @@ raise WalletError.invalid_player()                     # 400 / api_code 101
 ```
 
 `insufficient_funds`, `bet_limit_reached` and `max_bet_exceeded` take the
-balance as a **required** argument. Anything else you raise becomes an opaque 500.
+balance as a **required** argument. Anything else you raise becomes an opaque 500,
+except a `TypeError`, which the SDK re-raises as a programming error.
 
 ## Money
 
@@ -87,10 +88,12 @@ Money.from_minor_units(9970, 2)                       # from an integer ledger
 Read `freespins.md` first.
 
 ```python
+from datetime import datetime, timedelta, timezone
+
 levels = beexar.bet_levels(games=["dice"], currencies=["EUR"])
 beexar.issue_freespins({
     "issue_id": "fs-123", "games": ["dice"], "freespins_quantity": 10, "bet_level": 1,
-    "valid_until": "2026-12-01T00:00:00Z",
+    "valid_until": (datetime.now(timezone.utc) + timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "account": {"id": "player_123", "currency": "EUR"},
 })
 beexar.cancel_freespins({"issue_id": "fs-123"})

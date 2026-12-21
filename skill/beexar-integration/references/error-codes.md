@@ -4,10 +4,11 @@
      backend/gateway-service/internal/service/operator/softswiss/codes.go.
      Do not edit: `make sdk-skill` regenerates it and CI fails on a diff. -->
 
-Every error on this contract is the same envelope. Only two HTTP statuses
-exist — **400** and **500** — and only two `code` values, `invalid_argument`
-and `internal`. The meaning is in `meta.api_code`. **Branch on `api_code`,
-never on the HTTP status.**
+Every error on this contract is the same envelope, with two `code` values,
+`invalid_argument` and `internal`. Your callbacks answer only two HTTP
+statuses — **400** and **500**; the calls you make to Beexar answer the same
+two, plus **403** for a missing or wrong signature. The meaning is in
+`meta.api_code`. **Branch on `api_code`, never on the HTTP status.**
 
 ```json
 {
@@ -26,7 +27,7 @@ three constructors for exactly that reason.
 
 ## The registry
 
-| api_code | Constant | Meaning |
+| api_code | Platform constant (not an SDK name) | Meaning |
 |---|---|---|
 | `100` | `APICodeInsufficientFunds` | Player has not enough funds to process an action |
 | `101` | `APICodeInvalidPlayer` | Player is invalid |

@@ -69,15 +69,16 @@ They are language-neutral — point your own tests at them and you get the same
 coverage the official SDKs have.
 
 Then run the **Integration Test Game**: 29 scenarios against your live
-callbacks, launched with `game: "testgame"`.
+callbacks, launched with `game: "integration-test"` while the casino is in test
+mode.
 https://docs.beexar.com/guides/testing/
 
 ## Versioning
 
 One version number covers all four SDKs — the same number always means the same
 contract snapshot. `CONTRACT_VERSIONS.json` records which version of each
-OpenAPI document a release was built from, and each release lists the SHA-256 of
-all four specs.
+OpenAPI document a release was built from, and each release lists the same four
+versions in its notes.
 
 ## License
 

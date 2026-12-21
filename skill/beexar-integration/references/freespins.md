@@ -24,7 +24,7 @@ rounds never reach `/betwin`.
 6. **`POST /api/v1/softswiss/freespins/cancel`** → `{}` — any time, even
    mid-play. A canceled issue never reaches step 5; what it won is forfeited.
 
-Both outbound calls are signed exactly like the launcher:
+All three calls are signed exactly like the launcher:
 `X-REQUEST-SIGN: hex(HMAC-SHA256(raw_body, api_secret))`, `casino_id` in the
 body.
 
@@ -35,12 +35,30 @@ body.
   "games": ["dice"],
   "freespins_quantity": 10,
   "bet_level": 1,
-  "valid_until": "2026-12-01T00:00:00Z",
+  "valid_until": "<now + 7 days, UTC>",
   "account": { "id": "player_123", "currency": "EUR" }
 }
 ```
 
-`valid_until` is UTC with a `Z`, at most one month ahead.
+`valid_until` is UTC with a `Z` (`YYYY-MM-DDTHH:MM:SSZ`), in the future and at
+most one month ahead — the placeholder above stands for a time you compute,
+such as now + 7 days.
+
+## Which games
+
+Freespins play in `dice`, `crash`, Candy Cash (`candy-cash`), Mine Cash
+(`mine-cash`) and the test game (`integration-test`, only while the casino is
+in test mode). `Bet/Levels` lists exactly the games your casino can
+issue them for; an Issue for another game answers `608` (or `405` for a game
+your casino does not have).
+
+## Certifying with the test game
+
+Issue freespins on `games: ["integration-test"]` with `bet_level: 1` — its only
+level, 100 minor units (1.00 USD, 100 JPY) — and at most 50 spins, for the
+player and currency you launch the test game with. Then start
+`freespins_finish` in the test game's Freespins group: it runs on its own, not
+in Run all. https://docs.beexar.com/guides/testing/#the-freespins-test
 
 ## Retrying Issue
 
@@ -82,7 +100,8 @@ route on the path suffix, longest route first, so it can share a prefix with
 `/finish`.
 
 Leave it empty when the operator does not offer freespins: Issue then answers
-`406` and nothing else changes.
+`406` and nothing else changes — except that a Finish an earlier issue still
+owes waits, retried until a URL is set again.
 
 ## In the SDKs
 
@@ -98,7 +117,9 @@ Same envelope as the launcher; branch on `meta.api_code`.
 |---|---|---|
 | `403` | all | invalid request signature (HTTP 403) |
 | `400` | all | malformed body; `freespins_quantity` above 10000 |
-| `404` / `410` / `420` | all | `casino_id` unknown / disabled / wrong integration type |
+| `404` | all | `casino_id` unknown |
+| `410` | all | casino disabled: suspended, or not yet activated by Beexar (pending review) |
+| `420` | all | wrong integration type |
 | `406` | Issue | this feature is not enabled for your casino: no freespins finish URL configured |
 | `154` | Issue | currency not allowed |
 | `405` | Issue | a game your casino does not have (name games by slug, no provider prefix) |

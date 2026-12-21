@@ -72,7 +72,8 @@ throw WalletError.invalidPlayer()                    // 400 / api_code 101
 ```
 
 `insufficientFunds`, `betLimitReached` and `maxBetExceeded` take the balance as
-a **required** argument. Anything else you throw becomes an opaque 500.
+a **required** argument. Anything else you throw becomes an opaque 500, except
+a `TypeError`, which the SDK re-throws as a programming error.
 
 ## Money
 
@@ -91,7 +92,8 @@ Read `freespins.md` first.
 const levels = await beexar.betLevels({ games: ['dice'], currencies: ['EUR'] }) // BetLevelData[]
 await beexar.issueFreespins({
   issue_id: 'fs-123', games: ['dice'], freespins_quantity: 10, bet_level: 1,
-  valid_until: '2026-12-01T00:00:00Z', account: { id: 'player_123', currency: 'EUR' },
+  valid_until: new Date(Date.now() + 7 * 86400e3).toISOString().replace(/\.\d{3}Z$/, 'Z'),
+  account: { id: 'player_123', currency: 'EUR' },
 })
 await beexar.cancelFreespins({ issue_id: 'fs-123' })
 ```
@@ -104,9 +106,9 @@ Answer `{ balance }`; refuse with `WalletError.invalidFreespinsIssue()` (610) or
 
 ## Reference implementation
 
-`examples/inmemory-wallet.ts` in the repository — a complete, correct wallet in
-~250 lines, with the dedupe/tombstone/apply order spelled out, and the
-freespins result credited once per `issue_id`.
+`examples/inmemory-wallet.ts` in the repository — a complete, correct wallet,
+with the dedupe/tombstone/apply order spelled out, and the freespins result
+credited once per `issue_id`.
 
 ## Build check
 

@@ -72,7 +72,7 @@ balance as a **required** parameter. Any other error becomes an opaque 500.
 
 ```go
 beexar.MustParseMoney("100.00").Sub(beexar.MustParseMoney("0.30")).String() // "99.70"
-beexar.MoneyFromMinorUnits(big.NewInt(9970), 2)                            // from an integer ledger
+m, err := beexar.MoneyFromMinorUnits(big.NewInt(9970), 2)                   // from an integer ledger
 ```
 
 `Money` marshals to a JSON string and has no float constructor.

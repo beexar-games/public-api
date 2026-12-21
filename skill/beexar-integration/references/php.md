@@ -53,11 +53,26 @@ wire stays snake_case; the SDK maps between them. Amounts arrive as `Money`.
 | Setup | What to do |
 |---|---|
 | No framework | `$server->handleGlobals()` — reads `php://input` once |
-| Slim / Laravel / any PSR-15 | `new Beexar\Http\WalletMiddleware($server, $responseFactory)`, registered **before** any body-parsing middleware |
+| Slim / any PSR-15 | `new Beexar\Http\WalletMiddleware($server, $responseFactory)`, registered **before** any body-parsing middleware |
+| Laravel | a controller on the callback routes, below |
 | Anything else | read the body yourself, then `$server->dispatch($route, $rawBody, $signature)` |
 
 `WalletMiddleware` needs `psr/http-server-middleware` and `psr/http-factory`;
 the SDK itself requires neither.
+
+Laravel's middleware is not PSR-15. Route the callbacks (e.g.
+`Route::post('/wallet/{callback}', …)->where('callback', '.*')` in
+`routes/api.php`, outside CSRF) to a controller that does:
+
+```php
+$out = $server->dispatch(
+    WalletServer::routeFromPath($request->getPathInfo()),
+    $request->getContent(),               // the body as received
+    $request->header('X-REQUEST-SIGN'),
+);
+
+return response($out['body'], $out['status'], $out['headers']);
+```
 
 ## Errors
 
@@ -68,7 +83,8 @@ throw WalletError::invalidPlayer();                    // 400 / api_code 101
 ```
 
 `insufficientFunds`, `betLimitReached` and `maxBetExceeded` take the balance as
-a **required** argument. Anything else you throw becomes an opaque 500.
+a **required** argument. Anything else you throw becomes an opaque 500, except
+an `\InvalidArgumentException`, which the SDK re-throws as a programming error.
 
 ## Money
 

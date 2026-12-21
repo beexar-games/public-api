@@ -22,6 +22,15 @@ Two naming traps, both worth a test:
 - rollback uses **`round_id_provider`**; betwin and finish use **`round_id`**.
 - `/finish` has **no `game_id`** at all.
 
+When the launch carried a `session_payload` (a Beexar extension, up to 4096
+characters), `/balance`, `/betwin`, `/rollback` and `/finish` carry it back
+unchanged as an optional `session_payload`. `/freespins/finish` never does: an issue outlives any one
+session.
+
+**Ignore fields you do not know** and answer as if they were not there — a
+request may carry optional fields your handler does not model. The signature
+covers them, so verify it over the raw body before parsing.
+
 ## Money
 
 Every amount and balance is a **decimal string in the currency's main unit**.
@@ -87,7 +96,8 @@ not an error.
 
 `/betwin` may carry `finished: true`, which closes the round then and there.
 When it does not, `/finish` arrives separately. Both must be idempotent;
-`/finish` simply answers the current balance.
+`/finish` simply answers the current balance. A `/rollback` closes its round
+too: it always carries `finished: false`, and no `/finish` follows it.
 
 ## `/freespins/finish`
 
@@ -107,12 +117,15 @@ must carry `meta.balance`.
 
 ## Time
 
-See `timings.md`. The short version: answer fast, expect 5xx and timeouts to be
-retried with the same `id_provider`, and know that insufficient funds and bad
-signatures are never retried.
+See `timings.md`. The short version: answer fast, and expect 5xx and timeouts to
+be retried with the same `id_provider`. `/balance` is never retried; on
+`/betwin`, insufficient funds, bet limits and bad signatures are not retried.
+`/rollback` and `/finish` are retried on any answer other than `200`, a refusal
+or a signature error included.
 
 ## Proving it
 
 Launch the Integration Test Game against your live callbacks with
-`game: "testgame"` and get 29 of 29. Every rule on this page is one of those
-tests. https://docs.beexar.com/guides/testing/
+`game: "integration-test"` while the casino is in test mode and get 29 of 29. Every
+rule on this page is one of those tests, except `/freespins/finish`, which has
+a test of its own. https://docs.beexar.com/guides/testing/

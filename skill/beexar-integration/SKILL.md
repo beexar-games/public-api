@@ -26,9 +26,9 @@ calls you make (issue, cancel, bet levels) and a fifth callback,
 | Contract | Version |
 |---|---|
 | `api/common/schemas.yaml` | `v.2026.06.20` |
-| `api/gateway.yaml` | `v.2026.10.24` |
-| `api/providers/softswiss/wallet.yaml` | `v.2026.10.25` |
-| `api/softswiss/gateway.yaml` | `v.2026.10.26` |
+| `api/gateway.yaml` | `v.2026.12.21` |
+| `api/providers/softswiss/wallet.yaml` | `v.2026.12.21` |
+| `api/softswiss/gateway.yaml` | `v.2026.12.21` |
 
 <!-- END GENERATED: contract-versions -->
 
@@ -87,10 +87,22 @@ If the project's purpose is unclear, ask rather than guess.
 
 - List the files you changed and why, and the environment variables a human
   must set.
+- Tell the human where the values come from. Beexar creates the casino and
+  hands over its slug — `BEEXAR_CASINO_ID`, which never changes — and an
+  invite link to the backoffice. `BEEXAR_API_SECRET` is created on the
+  casino's **API Keys** tab there; the callback URLs go on its **Callback
+  URLs** tab. Until Beexar activates a new casino it plays only demos:
+  real-money launches — the Integration Test Game included — and the freespins
+  calls answer api_code `410`. It starts in test mode, and Beexar switches it
+  to production when it goes live.
 - Confirm it builds and that any tests you added pass.
 - Tell the human to run the **Integration Test Game** — 29 scenarios against
-  their live callbacks, launched with `game: "testgame"`. It is the only real
-  proof the integration is correct. https://docs.beexar.com/guides/testing/
+  their live callbacks, launched with `game: "integration-test"` while the casino is in
+  test mode. It is the only real proof the integration is correct.
+  https://docs.beexar.com/guides/testing/
+- With freespins, add the test game's `freespins_finish` test (the Freespins
+  group, outside Run all): issue freespins for `integration-test` first, then
+  run it. https://docs.beexar.com/guides/testing/#the-freespins-test
 - Surface anything you had to decide for them.
 
 ## If the SDK or the platform disagrees with this skill

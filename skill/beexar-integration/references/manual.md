@@ -7,7 +7,9 @@ inbound endpoint (`freespins.md`) — and the OpenAPI documents are public:
 - `https://docs.beexar.com/api/wallet.yaml` — the callbacks **you** implement
 - `https://docs.beexar.com/api/softswiss/gateway.yaml` — the launcher and the
   freespins calls
-- `https://docs.beexar.com/api/gateway.yaml` — the catalogue
+- `https://docs.beexar.com/api/gateway.yaml` — the catalogue: a game's
+  `identifier` is the `game` of a launch and an entry of `games[]` in the
+  freespins calls
 - `https://docs.beexar.com/api/common/schemas.yaml` — shared schemas
 
 Generate a client and server stubs from them if your ecosystem has a generator.
@@ -30,6 +32,12 @@ Two rules, and the integration lives or dies on them:
    string, and the original is unrecoverable.
 
 Compare in constant time (`hmac.compare_digest`, `hash_equals`, `crypto.timingSafeEqual`).
+`crypto.timingSafeEqual` throws on inputs of different lengths: compare the
+lengths first, so a missing or short signature is a mismatch, not a crash.
+
+A launcher or freespins call whose `X-REQUEST-SIGN` is missing or wrong is
+answered HTTP **403** with api_code `403`; your callbacks answer a bad signature
+with HTTP 400 and api_code `403` (see Answering).
 
 ## What to validate before your handler runs
 
@@ -68,11 +76,13 @@ idempotency and tombstones, and `timings.md` for the budgets.
 
 ## Cross-checking your implementation
 
-The conformance fixtures the official SDKs run are in the public repository at
-`api/providers/softswiss/conformance/`: request bytes, the signature over them,
-the ledger before and after, and the expected response. They are
+The conformance fixtures the official SDKs run are in `conformance/` of the
+public repository github.com/beexar-games/public-api: request bytes, the
+signature over them, the ledger before and after, and the expected response.
+They are
 language-neutral — point your own test suite at them and you get the same
 coverage the four SDKs have.
 
-Then run the Integration Test Game — 29 scenarios against your live endpoints.
+Then run the Integration Test Game — 29 scenarios against your live endpoints,
+while the casino is in test mode.
 https://docs.beexar.com/guides/testing/
